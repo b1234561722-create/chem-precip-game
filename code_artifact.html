@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>化學沈澱表大挑戰 — 高中選修化學實驗室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    :root {
+      --bg: #f0f6f7;
+      --card: #ffffff;
+      --ink: #0f2930;
+      --muted: #527079;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(56, 189, 248, 0.14), transparent 32%),
+        linear-gradient(180deg, #eff6f8 0%, #f8fafc 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 41, 48, 0.08);
+      box-shadow: 0 12px 30px -18px rgba(15, 41, 48, 0.25);
+    }
+
+    .ion-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Animated liquid beaker */
+    .beaker-shell {
+      position: relative;
+      width: 152px;
+      height: 160px;
+      margin: 0 auto;
+    }
+
+    .beaker-glass {
+      position: relative;
+      width: 132px;
+      height: 148px;
+      margin: 0 auto;
+      border: 4px solid #334155;
+      border-top: none;
+      border-radius: 0 0 28px 28px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(226,232,240,0.28) 100%);
+      overflow: hidden;
+      box-shadow: inset 8px 0 14px rgba(255,255,255,0.65), 0 10px 24px -10px rgba(15,23,42,0.28);
+    }
+
+    .beaker-rim {
+      position: relative;
+      width: 146px;
+      height: 10px;
+      margin: 0 auto -3px;
+      border: 3px solid #334155;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      z-index: 5;
+    }
+
+    .beaker-liquid {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: rgba(186, 230, 253, 0.55);
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease;
+    }
+
+    .beaker-liquid::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .beaker-precipitate {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 5px;
+      height: 0px;
+      border-radius: 8px 8px 18px 18px;
+      opacity: 0;
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, background-color 0.4s ease;
+      background-image:
+        radial-gradient(circle at 20% 35%, rgba(255,255,255,0.35) 1.5px, transparent 2px),
+        radial-gradient(circle at 60% 55%, rgba(0,0,0,0.12) 2px, transparent 2.5px),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,0.28) 1.5px, transparent 2px);
+      background-size: 28px 20px;
+    }
+
+    .beaker-marks {
+      position: absolute;
+      right: 12px;
+      top: 26px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .beaker-marks span {
+      display: block;
+      width: 14px;
+      height: 2px;
+      background: rgba(51, 65, 85, 0.45);
+      border-radius: 2px;
+    }
+
+    .beaker-marks span:nth-child(even) {
+      width: 8px;
+      margin-left: auto;
+    }
+
+    .drop-anim {
+      position: absolute;
+      top: -18px;
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: dropFall 0.48s ease-in forwards;
+      z-index: 6;
+    }
+
+    @keyframes dropFall {
+      0% { transform: translateY(0) scale(0.9); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(96px) scale(1.05); opacity: 0; }
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      animation: riseBubble 1.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes riseBubble {
+      0% { transform: translateY(0) scale(0.5); opacity: 0.9; }
+      100% { transform: translateY(-76px) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shakeX 0.38s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .matrix-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="pb-12">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-xl text-white shadow-sm">
+          ⚗️
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">化學沈澱表大挑戰</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">高中選修化學・離子沉澱、顏色與口訣練習</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggle" type="button" class="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95" title="切換音效">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">音效開</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-4 pb-2.5">
+      <button data-tab="quiz" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-bold transition bg-teal-600 text-white shadow-sm">
+        🧪 滴定快問
+      </button>
+      <button data-tab="detective" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+        🔍 調配任務
+      </button>
+      <button data-tab="table" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+        📊 互動沈澱表
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 pt-5">
+    <!-- TAB 1: QUIZ MODE -->
+    <section id="panel-quiz" class="space-y-4">
+      <!-- Config & Score Bar -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="mr-1 text-xs font-bold text-slate-500">題庫：</span>
+            <button data-diff="basic" class="diff-btn rounded-full px-3 py-1 text-xs font-bold transition bg-teal-600 text-white">基礎必考</button>
+            <button data-diff="full" class="diff-btn rounded-full px-3 py-1 text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">全表挑戰</button>
+            <button data-diff="color" class="diff-btn rounded-full px-3 py-1 text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">顏色特訓</button>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold sm:text-sm">
+            <div class="rounded-lg bg-amber-50 px-2.5 py-1 text-amber-700 border border-amber-200/70">
+              🏆 <span id="quizScore">0</span> 分
+            </div>
+            <div class="rounded-lg bg-orange-50 px-2.5 py-1 text-orange-700 border border-orange-200/70">
+              🔥 <span id="quizCombo">0</span> 連擊
+            </div>
+            <div class="rounded-lg bg-rose-50 px-2.5 py-1 text-rose-600 border border-rose-200/70" id="quizLivesWrap">
+              <span id="quizLives">❤️❤️❤️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Stage -->
+      <div id="quizStage" class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
+          <span id="quizProgressLabel">第 1 題</span>
+          <span id="quizModeBadge" class="rounded-full bg-teal-50 px-2.5 py-0.5 text-teal-700 font-bold">基礎必考</span>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-12 md:items-center">
+          <!-- Left: Beaker & Reagents -->
+          <div class="md:col-span-5 flex flex-col items-center">
+            <div class="flex items-center justify-center gap-3 mb-3">
+              <div id="cationCard" class="flex h-16 min-w-[78px] flex-col items-center justify-center rounded-2xl border-2 border-sky-200 bg-sky-50 px-3 shadow-sm">
+                <span class="text-[10px] font-bold text-sky-600">陽離子</span>
+                <span id="qCation" class="text-xl font-extrabold text-slate-900">Ag⁺</span>
+              </div>
+              <span class="text-2xl font-black text-slate-400">＋</span>
+              <div id="anionCard" class="flex h-16 min-w-[78px] flex-col items-center justify-center rounded-2xl border-2 border-violet-200 bg-violet-50 px-3 shadow-sm">
+                <span class="text-[10px] font-bold text-violet-600">陰離子</span>
+                <span id="qAnion" class="text-xl font-extrabold text-slate-900">Cl⁻</span>
+              </div>
+            </div>
+
+            <div class="beaker-shell" id="quizBeakerShell">
+              <div class="beaker-rim"></div>
+              <div class="beaker-glass">
+                <div id="quizDropZone" class="absolute inset-x-0 top-0 h-full pointer-events-none"></div>
+                <div id="quizLiquid" class="beaker-liquid"></div>
+                <div id="quizPrecip" class="beaker-precipitate"></div>
+                <div class="beaker-marks">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <p id="quizBeakerCaption" class="mt-2 text-xs font-medium text-slate-500 text-center">
+              混合後會產生沉澱嗎？
+            </p>
+          </div>
+
+          <!-- Right: Question & Options -->
+          <div class="md:col-span-7 flex flex-col gap-3">
+            <h2 id="quizPrompt" class="text-lg font-extrabold text-slate-900 sm:text-xl leading-snug">
+              將 Ag⁺ 與 Cl⁻ 混合於水溶液中，結果為何？
+            </h2>
+
+            <div id="quizOptions" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+
+            <!-- Feedback Box -->
+            <div id="quizFeedback" class="hidden rounded-2xl border p-4 pop-in">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div id="fbTitle" class="text-base font-extrabold"></div>
+                  <div id="fbFormula" class="mt-1 text-sm font-bold text-slate-800"></div>
+                </div>
+                <div id="fbSwatch" class="h-8 w-8 shrink-0 rounded-full border-2 border-slate-300 shadow-inner"></div>
+              </div>
+              <p id="fbExplain" class="mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm"></p>
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <span id="fbMnemonic" class="rounded-md bg-white/80 px-2 py-1 text-xs font-bold text-teal-800 border border-teal-200/70"></span>
+                <button id="nextQuestionBtn" type="button" class="shrink-0 rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 active:scale-95">
+                  下一題 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Card -->
+      <div id="quizGameOver" class="hidden glass-card rounded-3xl p-6 text-center sm:p-8 pop-in">
+        <div class="text-5xl mb-3">🎓</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">實驗結束！</h2>
+        <p id="goSummary" class="mt-2 text-sm text-slate-600"></p>
+        <div class="mx-auto mt-5 grid max-w-md grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-slate-50 p-3 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500">總分</div>
+            <div id="goScore" class="mt-1 text-2xl font-black text-teal-700">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500">最高連擊</div>
+            <div id="goBestCombo" class="mt-1 text-2xl font-black text-orange-600">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500">答對率</div>
+            <div id="goAcc" class="mt-1 text-2xl font-black text-sky-700">0%</div>
+          </div>
+        </div>
+        <div id="goMistakes" class="mx-auto mt-5 max-w-lg text-left hidden">
+          <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">本局錯題複習</h3>
+          <div id="goMistakeList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+        <button id="restartQuizBtn" type="button" class="mt-6 rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 active:scale-95">
+          🔄 再來一局
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: DETECTIVE / MIX & MATCH LAB -->
+    <section id="panel-detective" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">調配任務</span>
+            <h2 id="detMissionTitle" class="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">請配製出「磚紅色沉澱」</h2>
+            <p id="detMissionHint" class="mt-0.5 text-xs text-slate-500">提示：想想鉻酸根的常見特例！</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold sm:text-sm">
+            <span class="rounded-lg bg-indigo-50 px-3 py-1.5 text-indigo-700 border border-indigo-200/70">完成：<span id="detScore">0</span></span>
+            <button id="detSkipBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50">換一題</button>
+          </div>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-12 md:items-start">
+          <!-- Tube Selector -->
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <div class="mb-2 text-xs font-bold text-sky-700">1. 選擇陽離子試管</div>
+              <div id="detCations" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <div class="mb-2 text-xs font-bold text-violet-700">2. 選擇陰離子試管</div>
+              <div id="detAnions" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Mixing Beaker -->
+          <div class="md:col-span-5 flex flex-col items-center rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4">
+            <div class="flex items-center gap-2 text-sm font-extrabold mb-2">
+              <span id="detSelCat" class="rounded-lg bg-sky-100 px-2.5 py-1 text-sky-800">?</span>
+              <span class="text-slate-400">＋</span>
+              <span id="detSelAn" class="rounded-lg bg-violet-100 px-2.5 py-1 text-violet-800">?</span>
+            </div>
+            <div class="beaker-shell">
+              <div class="beaker-rim"></div>
+              <div class="beaker-glass">
+                <div id="detDropZone" class="absolute inset-x-0 top-0 h-full pointer-events-none"></div>
+                <div id="detLiquid" class="beaker-liquid"></div>
+                <div id="detPrecip" class="beaker-precipitate"></div>
+                <div class="beaker-marks">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+            <button id="detMixBtn" type="button" class="mt-3 w-full max-w-[210px] rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+              💧 混合滴定
+            </button>
+            <div id="detResult" class="mt-3 hidden w-full rounded-xl border p-3 text-center text-xs pop-in"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE PRECIPITATION TABLE -->
+    <section id="panel-table" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 sm:text-lg">互動沈澱表圖鑑</h2>
+            <p class="text-xs text-slate-500">點擊任意格子查看沉澱物化學式、顏色與記憶口訣</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggleMaskBtn" type="button" class="rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-100">
+              🙈 切換記憶遮罩
+            </button>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mb-3 flex flex-wrap gap-2 text-[11px] font-bold">
+          <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 border border-emerald-200">○ 可溶</span>
+          <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-700 border border-amber-200">△ 微溶（視為難溶）</span>
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700 border border-slate-300">↓ 沉澱（圓點為顏色）</span>
+        </div>
+
+        <div class="matrix-scroll overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full min-w-[700px] border-collapse text-center text-xs" id="precipTable"></table>
+        </div>
+
+        <!-- Cell Detail Inspector -->
+        <div id="cellInspector" class="mt-4 rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs sm:text-sm text-slate-800">
+          點選上方表格中的任一離子組合，即可顯示詳細溶解度與顏色說明。
+        </div>
+      </div>
+
+      <!-- Mnemonics Summary Card -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <h3 class="mb-3 text-sm font-extrabold text-slate-900">📌 高中必背口訣速記</h3>
+        <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-emerald-700 mb-1">全溶離子（無例外）</div>
+            <p class="text-slate-600 leading-relaxed"><strong>IA⁺、NH₄⁺、NO₃⁻</strong> 遇任何離子皆可溶；<strong>CH₃COO⁻</strong> 大多可溶（醋酸銀難溶/微溶）。</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-sky-700 mb-1">鹵素 Cl⁻、Br⁻、I⁻</div>
+            <p class="text-slate-600 leading-relaxed">大多可溶，遇 <strong>Ag⁺、Hg₂²⁺、Cu⁺、Pb²⁺</strong> 沉澱。<br/>顏色：Cl⁻ 白、Br⁻ 淡黃、I⁻ 黃。</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-indigo-700 mb-1">硫酸根 SO₄²⁻</div>
+            <p class="text-slate-600 leading-relaxed">大多可溶，遇 <strong>Ba²⁺、Sr²⁺、Ca²⁺(微溶)、Pb²⁺</strong> 產生<strong>白色</strong>沉澱。</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-amber-700 mb-1">鉻酸根 CrO₄²⁻</div>
+            <p class="text-slate-600 leading-relaxed">大多難溶（只溶 IA⁺、NH₄⁺），多為<strong>黃色</strong>，必考特例：<strong>Ag₂CrO₄ 磚紅</strong>。</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-slate-800 mb-1">硫離子 S²⁻</div>
+            <p class="text-slate-600 leading-relaxed">IA⁺、NH₄⁺、IIA²⁺（及 Al³⁺ 水解）可溶；其餘多為<strong>黑色</strong>，特例：<strong>ZnS 白色</strong>。</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="font-extrabold text-rose-700 mb-1">氫氧根 OH⁻ / CO₃²⁻ / PO₄³⁻</div>
+            <p class="text-slate-600 leading-relaxed">OH⁻ 溶 IA⁺、NH₄⁺、Ba²⁺、Sr²⁺、Ca²⁺(微)。<strong>Fe(OH)₃ 紅褐、Cu(OH)₂ 藍、Fe(OH)₂ 淡綠、Cr(OH)₃ 綠</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Web Audio Synthesizer ----------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxDrop() {
+      playTone(480, 0.08, 'sine', 0.06, 0);
+      playTone(680, 0.07, 'sine', 0.05, 0.09);
+    }
+    function sfxCorrect() {
+      playTone(523.25, 0.12, 'triangle', 0.09, 0);
+      playTone(659.25, 0.12, 'triangle', 0.09, 0.09);
+      playTone(783.99, 0.22, 'triangle', 0.1, 0.18);
+    }
+    function sfxWrong() {
+      playTone(230, 0.16, 'sawtooth', 0.05, 0);
+      playTone(180, 0.24, 'sawtooth', 0.05, 0.12);
+    }
+    function sfxFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.08, i * 0.08));
+    }
+
+    // ---------- Chemistry Dataset (Taiwan High School Curriculum) ----------
+    const CATIONS = [
+      { id: 'Na+', label: 'Na⁺', name: '鈉離子 (IA⁺)', charge: 1, sym: 'Na', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'NH4+', label: 'NH₄⁺', name: '銨根離子', charge: 1, sym: 'NH₄', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Ag+', label: 'Ag⁺', name: '銀離子', charge: 1, sym: 'Ag', aqColor: 'rgba(203,213,225,0.42)' },
+      { id: 'Pb2+', label: 'Pb²⁺', name: '鉛離子', charge: 2, sym: 'Pb', aqColor: 'rgba(203,213,225,0.42)' },
+      { id: 'Hg2_2+', label: 'Hg₂²⁺', name: '亞汞離子', charge: 2, sym: 'Hg₂', aqColor: 'rgba(203,213,225,0.42)', isDimeric: true },
+      { id: 'Cu+', label: 'Cu⁺', name: '亞銅離子', charge: 1, sym: 'Cu', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Ba2+', label: 'Ba²⁺', name: '鋇離子', charge: 2, sym: 'Ba', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Sr2+', label: 'Sr²⁺', name: '鍶離子', charge: 2, sym: 'Sr', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Ca2+', label: 'Ca²⁺', name: '鈣離子', charge: 2, sym: 'Ca', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Mg2+', label: 'Mg²⁺', name: '鎂離子', charge: 2, sym: 'Mg', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Zn2+', label: 'Zn²⁺', name: '鋅離子', charge: 2, sym: 'Zn', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Cu2+', label: 'Cu²⁺', name: '銅離子', charge: 2, sym: 'Cu', aqColor: 'rgba(56,189,248,0.52)' },
+      { id: 'Fe2+', label: 'Fe²⁺', name: '亞鐵離子', charge: 2, sym: 'Fe', aqColor: 'rgba(134,239,172,0.52)' },
+      { id: 'Fe3+', label: 'Fe³⁺', name: '鐵離子', charge: 3, sym: 'Fe', aqColor: 'rgba(251,191,36,0.52)' },
+      { id: 'Al3+', label: 'Al³⁺', name: '鋁離子', charge: 3, sym: 'Al', aqColor: 'rgba(186,230,253,0.42)' },
+      { id: 'Cr3+', label: 'Cr³⁺', name: '鉻離子', charge: 3, sym: 'Cr', aqColor: 'rgba(52,211,153,0.48)' }
+    ];
+
+    const ANIONS = [
+      { id: 'NO3-', label: 'NO₃⁻', name: '硝酸根', charge: 1, sym: 'NO₃', poly: true },
+      { id: 'Cl-', label: 'Cl⁻', name: '氯離子', charge: 1, sym: 'Cl', poly: false },
+      { id: 'Br-', label: 'Br⁻', name: '溴離子', charge: 1, sym: 'Br', poly: false },
+      { id: 'I-', label: 'I⁻', name: '碘離子', charge: 1, sym: 'I', poly: false },
+      { id: 'SO4_2-', label: 'SO₄²⁻', name: '硫酸根', charge: 2, sym: 'SO₄', poly: true },
+      { id: 'CrO4_2-', label: 'CrO₄²⁻', name: '鉻酸根', charge: 2, sym: 'CrO₄', poly: true },
+      { id: 'S2-', label: 'S²⁻', name: '硫離子', charge: 2, sym: 'S', poly: false },
+      { id: 'OH-', label: 'OH⁻', name: '氫氧根', charge: 1, sym: 'OH', poly: true },
+      { id: 'CO3_2-', label: 'CO₃²⁻', name: '碳酸根', charge: 2, sym: 'CO₃', poly: true },
+      { id: 'PO4_3-', label: 'PO₄³⁻', name: '磷酸根', charge: 3, sym: 'PO₄', poly: true }
+    ];
+
+    const COLOR_MAP = {
+      '白色': { hex: '#f8fafc', border: '#cbd5e1' },
+      '淡黃色': { hex: '#fef9c3', border: '#eab308' },
+      '黃色': { hex: '#facc15', border: '#ca8a04' },
+      '磚紅色': { hex: '#c2410c', border: '#7c2d12' },
+      '紅褐色': { hex: '#9a3412', border: '#451a03' },
+      '黑色': { hex: '#1e293b', border: '#0f172a' },
+      '藍色': { hex: '#38bdf8', border: '#0284c7' },
+      '淡綠色': { hex: '#86efac', border: '#16a34a' },
+      '綠色': { hex: '#22c55e', border: '#15803d' }
+    };
+
+    const SUB = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+    function toSub(n) { return n <= 1 ? '' : String(n).split('').map(d => SUB[Number(d)]).join(''); }
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+    function buildFormula(cat, an) {
+      if (cat.id === 'Hg2_2+') {
+        if (an.charge === 2) return `Hg₂${an.sym}`;
+        if (an.charge === 1) return an.poly ? `Hg₂(${an.sym})₂` : `Hg₂${an.sym}₂`;
+        return `(Hg₂)₃(${an.sym})₂`;
+      }
+      const g = gcd(cat.charge, an.charge);
+      const cCnt = an.charge / g;
+      const aCnt = cat.charge / g;
+      const cPart = (cat.id === 'NH4+' && cCnt > 1) ? `(${cat.sym})${toSub(cCnt)}` : `${cat.sym}${toSub(cCnt)}`;
+      const aPart = (an.poly && aCnt > 1) ? `(${an.sym})${toSub(aCnt)}` : `${an.sym}${toSub(aCnt)}`;
+      return cPart + aPart;
+    }
+
+    function evaluatePair(catId, anId) {
+      const cat = CATIONS.find(c => c.id === catId);
+      const an = ANIONS.find(a => a.id === anId);
+      const formula = buildFormula(cat, an);
+
+      // Default soluble
+      let status = 'sol'; // 'sol' | 'slight' | 'ppt'
+      let color = '無色透明';
+      let rule = '';
+      let mnemonic = '';
+
+      // 1. Always soluble cations/anions
+      if (catId === 'Na+' || catId === 'NH4+' || anId === 'NO3-') {
+        rule = `${catId === 'Na+' ? 'IA⁺' : catId === 'NH4+' ? 'NH₄⁺' : 'NO₃⁻'} 鹽類皆可溶於水，不會產生沉澱。`;
+        mnemonic = '口訣：IA⁺、NH₄⁺、NO₃⁻ 遇誰都可溶';
+        return { cat, an, formula, status: 'sol', color: '澄清溶液', rule, mnemonic };
+      }
+
+      // 2. Halides: Cl-, Br-, I-
+      if (anId === 'Cl-' || anId === 'Br-' || anId === 'I-') {
+        const halPpt = ['Ag+', 'Pb2+', 'Hg2_2+', 'Cu+'];
+        mnemonic = '口訣：Cl⁻/Br⁻/I⁻ 遇 銀、亞汞、亞銅、鉛 沉澱';
+        if (halPpt.includes(catId)) {
+          status = 'ppt';
+          if (anId === 'Cl-') color = '白色';
+          else if (anId === 'Br-') color = '淡黃色';
+          else color = '黃色';
+          if (catId === 'Pb2+' && anId === 'Cl-') {
+            rule = `${formula} 常溫為白色沉澱（加熱水可溶解，常考特例）。`;
+          } else {
+            rule = `${cat.label} 與 ${an.label} 結合形成難溶的 ${color} 沉澱 ${formula}。`;
+          }
+        } else {
+          rule = `鹵化物大多可溶，${cat.label} 不屬於沉澱例外，故為澄清溶液。`;
+        }
+      }
+      // 3. Sulfate SO4 2-
+      else if (anId === 'SO4_2-') {
+        mnemonic = '口訣：SO₄²⁻ 遇 鋇、鍶、鈣(微)、鉛 白色沉澱';
+        if (['Ba2+', 'Sr2+', 'Pb2+'].includes(catId)) {
+          status = 'ppt';
+          color = '白色';
+          rule = `${cat.label} 與 SO₄²⁻ 結合會產生難溶的白色沉澱 ${formula}。`;
+        } else if (catId === 'Ca2+') {
+          status = 'slight';
+          color = '白色';
+          rule = `CaSO₄（石膏成分）為微溶白色固體，濃度稍高時會析出沉澱。`;
+        } else {
+          rule = `硫酸鹽大多可溶，${cat.label} 不在難溶清單中。`;
+        }
+      }
+      // 4. Chromate CrO4 2-
+      else if (anId === 'CrO4_2-') {
+        mnemonic = '口訣：CrO₄²⁻ 大多黃色沉澱，Ag₂CrO₄ 磚紅色';
+        if (['Ba2+', 'Sr2+', 'Pb2+', 'Ag+', 'Hg2_2+', 'Cu2+', 'Cu+'].includes(catId)) {
+          status = 'ppt';
+          if (catId === 'Ag+') {
+            color = '磚紅色';
+            rule = `超常考特例！Ag₂CrO₄ 為磚紅色沉澱，而非一般鉻酸鹽的黃色。`;
+          } else if (catId === 'Hg2_2+') {
+            color = '磚紅色';
+            rule = `Hg₂CrO₄ 為紅棕色/磚紅色沉澱，屬於鉻酸鹽特殊色。`;
+          } else {
+            color = '黃色';
+            rule = `${formula} 為難溶的黃色沉澱。`;
+          }
+        } else if (['Ca2+', 'Mg2+', 'Zn2+', 'Fe2+', 'Fe3+', 'Al3+', 'Cr3+'].includes(catId)) {
+          status = 'sol';
+          color = '黃色澄清溶液';
+          rule = `${cat.label} 與 CrO₄²⁻ 在高中沉澱表中屬於可溶範圍（溶液呈鉻酸根黃色）。`;
+        }
+      }
+      // 5. Sulfide S2-
+      else if (anId === 'S2-') {
+        mnemonic = '口訣：S²⁻ 溶 IA⁺/NH₄⁺/IIA²⁺，其餘多黑色 (ZnS白)';
+        if (['Ba2+', 'Sr2+', 'Ca2+', 'Mg2+'].includes(catId)) {
+          status = 'sol';
+          rule = `IIA 族硫化物（如 ${formula}）可溶或水解，高中一般列為可溶。`;
+        } else if (catId === 'Al3+' || catId === 'Cr3+') {
+          status = 'ppt';
+          color = catId === 'Al3+' ? '白色' : '綠色';
+          rule = `${cat.label} 遇 S²⁻ 在水溶液中會發生雙水解，改生成 ${catId === 'Al3+' ? 'Al(OH)₃ 白色' : 'Cr(OH)₃ 綠色'}沉澱。`;
+        } else if (catId === 'Zn2+') {
+          status = 'ppt';
+          color = '白色';
+          rule = `必考特例！大部分金屬硫化物為黑色，但 ZnS 為白色沉澱。`;
+        } else {
+          status = 'ppt';
+          color = '黑色';
+          rule = `${formula} 為典型的黑色難溶硫化物沉澱。`;
+        }
+      }
+      // 6. Hydroxide OH-
+      else if (anId === 'OH-') {
+        mnemonic = '口訣：OH⁻ 溶 IA⁺/NH₄⁺/Ba²⁺/Sr²⁺/Ca²⁺(微)';
+        if (['Ba2+', 'Sr2+'].includes(catId)) {
+          status = 'sol';
+          rule = `Ba(OH)₂、Sr(OH)₂ 為可溶性強鹼，不產生沉澱。`;
+        } else if (catId === 'Ca2+') {
+          status = 'slight';
+          color = '白色';
+          rule = `Ca(OH)₂（澄清石灰水）為微溶物，高濃度時呈白色混濁。`;
+        } else {
+          status = 'ppt';
+          if (catId === 'Cu2+') color = '藍色';
+          else if (catId === 'Fe3+') color = '紅褐色';
+          else if (catId === 'Fe2+') color = '淡綠色';
+          else if (catId === 'Cr3+') color = '綠色';
+          else color = '白色';
+          rule = `${formula} 為難溶的 ${color} 氫氧化物沉澱。`;
+        }
+      }
+      // 7. Carbonate CO3 2-
+      else if (anId === 'CO3_2-') {
+        mnemonic = '口訣：CO₃²⁻ 只溶 IA⁺、NH₄⁺，其餘皆沉澱';
+        status = 'ppt';
+        if (catId === 'Cu2+') color = '綠色';
+        else if (catId === 'Fe3+' || catId === 'Ag+') color = '淡黃色';
+        else color = '白色';
+        rule = `${formula} 為難溶碳酸鹽沉澱（CuCO₃ 多呈綠色，BaCO₃/CaCO₃ 等為白色）。`;
+      }
+      // 8. Phosphate PO4 3-
+      else if (anId === 'PO4_3-') {
+        mnemonic = '口訣：PO₄³⁻ 只溶 IA⁺、NH₄⁺，其餘皆沉澱';
+        status = 'ppt';
+        if (catId === 'Ag+') color = '黃色';
+        else if (catId === 'Cu2+') color = '藍色';
+        else if (catId === 'Fe3+') color = '淡黃色';
+        else color = '白色';
+        rule = `${formula} 為難溶磷酸鹽沉澱（Ag₃PO₄ 為黃色沉澱）。`;
+      }
+
+      return { cat, an, formula, status, color, rule, mnemonic };
+    }
+
+    // ---------- Beaker Visual Helper ----------
+    function resetBeaker(liquidId, precipId) {
+      const liq = document.getElementById(liquidId);
+      const pr = document.getElementById(precipId);
+      liq.style.height = '18%';
+      liq.style.backgroundColor = 'rgba(186, 230, 253, 0.35)';
+      pr.style.opacity = '0';
+      pr.style.height = '0px';
+    }
+
+    function animateBeaker(liquidId, precipId, dropZoneId, result) {
+      const liq = document.getElementById(liquidId);
+      const pr = document.getElementById(precipId);
+      const dz = document.getElementById(dropZoneId);
+
+      // Droplet animations
+      dz.innerHTML = '';
+      [35, 65].forEach((pct, idx) => {
+        const d = document.createElement('div');
+        d.className = 'drop-anim';
+        d.style.left = pct + '%';
+        d.style.background = idx === 0 ? (result.cat.aqColor || '#38bdf8') : '#a78bfa';
+        d.style.animationDelay = (idx * 0.1) + 's';
+        dz.appendChild(d);
+      });
+
+      // Bubbles
+      for (let i = 0; i < 6; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 5 + Math.random() * 6;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = (18 + Math.random() * 64) + '%';
+        b.style.animationDelay = (Math.random() * 0.35) + 's';
+        dz.appendChild(b);
+      }
+
+      liq.style.height = '68%';
+      if (result.status === 'sol') {
+        liq.style.backgroundColor = result.an.id === 'CrO4_2-' ? 'rgba(253,224,71,0.52)' : result.cat.aqColor;
+        pr.style.opacity = '0';
+        pr.style.height = '0px';
+      } else {
+        const swatch = COLOR_MAP[result.color] || COLOR_MAP['白色'];
+        liq.style.backgroundColor = 'rgba(226,232,240,0.48)';
+        pr.style.backgroundColor = swatch.hex;
+        pr.style.borderTop = `2px solid ${swatch.border}`;
+        pr.style.opacity = '1';
+        pr.style.height = result.status === 'slight' ? '18px' : '30px';
+      }
+    }
+
+    // ---------- TAB NAVIGATION ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    function switchTab(tab) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = 'tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-bold transition ' +
+          (active ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      document.getElementById('panel-quiz').classList.toggle('hidden', tab !== 'quiz');
+      document.getElementById('panel-detective').classList.toggle('hidden', tab !== 'detective');
+      document.getElementById('panel-table').classList.toggle('hidden', tab !== 'table');
+      if (tab === 'table') renderTable();
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => { ensureAudio(); switchTab(btn.dataset.tab); }));
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? '音效開' : '已靜音';
+      if (soundEnabled) playTone(600, 0.08, 'sine', 0.06);
+    });
+
+    // ---------- QUIZ MODE LOGIC ----------
+    const QUIZ_POOLS = {
+      basic: [
+        ['Ag+', 'Cl-'], ['Ag+', 'Br-'], ['Ag+', 'I-'], ['Ag+', 'NO3-'],
+        ['Pb2+', 'Cl-'], ['Pb2+', 'I-'], ['Pb2+', 'SO4_2-'],
+        ['Ba2+', 'SO4_2-'], ['Ba2+', 'Cl-'], ['Ca2+', 'SO4_2-'], ['Sr2+', 'SO4_2-'],
+        ['Na+', 'SO4_2-'], ['Na+', 'CO3_2-'], ['NH4+', 'Cl-'], ['NH4+', 'S2-'],
+        ['Mg2+', 'SO4_2-'], ['Cu2+', 'NO3-'], ['Zn2+', 'Cl-'], ['Ba2+', 'OH-'],
+        ['Ca2+', 'CO3_2-'], ['Cu2+', 'OH-'], ['Fe3+', 'OH-']
+      ],
+      color: [
+        ['Ag+', 'Cl-'], ['Ag+', 'Br-'], ['Ag+', 'I-'], ['Ag+', 'CrO4_2-'],
+        ['Pb2+', 'CrO4_2-'], ['Ba2+', 'CrO4_2-'], ['Cu2+', 'S2-'], ['Pb2+', 'S2-'],
+        ['Ag+', 'S2-'], ['Zn2+', 'S2-'], ['Cu2+', 'OH-'], ['Fe3+', 'OH-'],
+        ['Fe2+', 'OH-'], ['Cr3+', 'OH-'], ['Mg2+', 'OH-'], ['Al3+', 'OH-'],
+        ['Cu2+', 'CO3_2-'], ['Ag+', 'PO4_3-'], ['Ba2+', 'SO4_2-'], ['Pb2+', 'I-']
+      ]
+    };
+
+    const FULL_POOL = [];
+    CATIONS.forEach(c => ANIONS.forEach(a => FULL_POOL.push([c.id, a.id])));
+
+    let quizState = {
+      diff: 'basic',
+      score: 0,
+      combo: 0,
+      bestCombo: 0,
+      lives: 3,
+      qIndex: 0,
+      answered: 0,
+      correct: 0,
+      locked: false,
+      current: null,
+      mistakes: [],
+      lastKey: ''
+    };
+
+    function updateQuizHUD() {
+      document.getElementById('quizScore').textContent = quizState.score;
+      document.getElementById('quizCombo').textContent = quizState.combo;
+      document.getElementById('quizLives').textContent = '❤️'.repeat(Math.max(0, quizState.lives)) + '🖤'.repeat(Math.max(0, 3 - quizState.lives));
+      const modeNames = { basic: '基礎必考', full: '全表挑戰', color: '顏色特訓' };
+      document.getElementById('quizModeBadge').textContent = modeNames[quizState.diff];
+    }
+
+    function pickNextQuestion() {
+      const pool = quizState.diff === 'full' ? FULL_POOL : QUIZ_POOLS[quizState.diff];
+      let pair = pool[Math.floor(Math.random() * pool.length)];
+      let tries = 0;
+      while (pair.join('|') === quizState.lastKey && tries < 10) {
+        pair = pool[Math.floor(Math.random() * pool.length)];
+        tries++;
+      }
+      quizState.lastKey = pair.join('|');
+      return evaluatePair(pair[0], pair[1]);
+    }
+
+    function buildQuizOptions(res) {
+      if (quizState.diff === 'color') {
+        const colors = ['白色', '淡黃色', '黃色', '磚紅色', '紅褐色', '黑色', '藍色', '淡綠色', '綠色'];
+        const correct = res.color;
+        const choices = [correct];
+        while (choices.length < 4) {
+          const c = colors[Math.floor(Math.random() * colors.length)];
+          if (!choices.includes(c)) choices.push(c);
+        }
+        return choices.sort(() => Math.random() - 0.5).map(c => ({
+          label: c + '沉澱',
+          value: c,
+          swatch: COLOR_MAP[c]
+        }));
+      }
+
+      if (res.status === 'sol') {
+        return [
+          { label: '可溶（不沉澱）', value: 'sol', swatch: null },
+          { label: '白色沉澱', value: '白色', swatch: COLOR_MAP['白色'] },
+          { label: '黃色沉澱', value: '黃色', swatch: COLOR_MAP['黃色'] },
+          { label: '黑色沉澱', value: '黑色', swatch: COLOR_MAP['黑色'] }
+        ].sort(() => Math.random() - 0.5);
+      }
+
+      const poolColors = ['白色', '淡黃色', '黃色', '磚紅色', '紅褐色', '黑色', '藍色', '綠色'];
+      const distractors = [];
+      while (distractors.length < 2) {
+        const c = poolColors[Math.floor(Math.random() * poolColors.length)];
+        if (c !== res.color && !distractors.includes(c)) distractors.push(c);
+      }
+      const opts = [
+        { label: res.status === 'slight' ? `${res.color}（微溶/沉澱）` : `${res.color}沉澱`, value: res.color, swatch: COLOR_MAP[res.color] },
+        { label: '可溶（不沉澱）', value: 'sol', swatch: null },
+        ...distractors.map(c => ({ label: `${c}沉澱`, value: c, swatch: COLOR_MAP[c] }))
+      ];
+      return opts.sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuizQuestion() {
+      quizState.qIndex++;
+      quizState.locked = false;
+      const res = pickNextQuestion();
+      quizState.current = res;
+
+      document.getElementById('quizStage').classList.remove('hidden');
+      document.getElementById('quizGameOver').classList.add('hidden');
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('quizProgressLabel').textContent = `第 ${quizState.qIndex} 題`;
+      document.getElementById('qCation').textContent = res.cat.label;
+      document.getElementById('qAnion').textContent = res.an.label;
+      document.getElementById('quizPrompt').textContent = quizState.diff === 'color'
+        ? `${res.formula} 沉澱物是什麼顏色？`
+        : `將 ${res.cat.label} 與 ${res.an.label} 混合於水溶液中，結果為何？`;
+      document.getElementById('quizBeakerCaption').textContent = '請選擇正確的反應結果';
+      resetBeaker('quizLiquid', 'quizPrecip');
+
+      const opts = buildQuizOptions(res);
+      const wrap = document.getElementById('quizOptions');
+      wrap.innerHTML = '';
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt flex items-center justify-between gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-sm font-bold text-slate-800 shadow-sm transition hover:border-teal-400 hover:bg-teal-50/40 active:scale-[0.98]';
+        const dot = opt.swatch
+          ? `<span class="h-4 w-4 shrink-0 rounded-full border" style="background:${opt.swatch.hex};border-color:${opt.swatch.border}"></span>`
+          : `<span class="h-4 w-4 shrink-0 rounded-full border border-sky-300 bg-sky-100/70"></span>`;
+        btn.innerHTML = `<span>${opt.label}</span>${dot}`;
+        btn.addEventListener('click', () => handleQuizAnswer(opt.value, btn));
+        wrap.appendChild(btn);
+      });
+      updateQuizHUD();
+    }
+
+    function handleQuizAnswer(choiceVal, clickedBtn) {
+      if (quizState.locked) return;
+      ensureAudio();
+      quizState.locked = true;
+      quizState.answered++;
+      const res = quizState.current;
+      const expected = res.status === 'sol' ? 'sol' : res.color;
+      const isCorrect = choiceVal === expected;
+
+      sfxDrop();
+      animateBeaker('quizLiquid', 'quizPrecip', 'quizDropZone', res);
+
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-70', 'cursor-default');
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      const fbTitle = document.getElementById('fbTitle');
+      const fbFormula = document.getElementById('fbFormula');
+      const fbExplain = document.getElementById('fbExplain');
+      const fbMnemonic = document.getElementById('fbMnemonic');
+      const fbSwatch = document.getElementById('fbSwatch');
+
+      if (isCorrect) {
+        sfxCorrect();
+        quizState.correct++;
+        quizState.combo++;
+        quizState.bestCombo = Math.max(quizState.bestCombo, quizState.combo);
+        const gained = 10 + Math.min(20, (quizState.combo - 1) * 2);
+        quizState.score += gained;
+        clickedBtn.classList.remove('border-slate-200', 'opacity-70');
+        clickedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        fb.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 pop-in';
+        fbTitle.textContent = `✅ 答對了！ +${gained} 分`;
+        fbTitle.className = 'text-base font-extrabold text-emerald-800';
+      } else {
+        sfxWrong();
+        quizState.combo = 0;
+        quizState.lives--;
+        quizState.mistakes.push(res);
+        clickedBtn.classList.remove('border-slate-200', 'opacity-70');
+        clickedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+        document.getElementById('quizBeakerShell').classList.add('shake');
+        setTimeout(() => document.getElementById('quizBeakerShell').classList.remove('shake'), 400);
+        fb.className = 'rounded-2xl border border-rose-200 bg-rose-50/90 p-4 pop-in';
+        fbTitle.textContent = `❌ 答錯了！正確為「${res.status === 'sol' ? '可溶不沉澱' : res.color + '沉澱'}」`;
+        fbTitle.className = 'text-base font-extrabold text-rose-800';
+      }
+
+      fbFormula.textContent = res.status === 'sol'
+        ? `${res.cat.label} + ${res.an.label} → 澄清溶液（無沉澱）`
+        : `${res.cat.label} + ${res.an.label} → ${res.formula}(s)↓ ${res.color}${res.status === 'slight' ? '（微溶）' : ''}`;
+      fbExplain.textContent = res.rule;
+      fbMnemonic.textContent = res.mnemonic;
+      if (res.status === 'sol') {
+        fbSwatch.style.background = 'rgba(186,230,253,0.7)';
+        fbSwatch.style.borderColor = '#38bdf8';
+      } else {
+        const sw = COLOR_MAP[res.color] || COLOR_MAP['白色'];
+        fbSwatch.style.background = sw.hex;
+        fbSwatch.style.borderColor = sw.border;
+      }
+
+      document.getElementById('quizBeakerCaption').textContent = res.status === 'sol'
+        ? '溶液維持澄清透明'
+        : `析出 ${res.color} ${res.formula} 沉澱`;
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.textContent = quizState.lives <= 0 ? '查看成績 →' : '下一題 →';
+      fb.classList.remove('hidden');
+      updateQuizHUD();
+    }
+
+    function showGameOver() {
+      sfxFanfare();
+      document.getElementById('quizStage').classList.add('hidden');
+      document.getElementById('quizGameOver').classList.remove('hidden');
+      const acc = quizState.answered ? Math.round((quizState.correct / quizState.answered) * 100) : 0;
+      document.getElementById('goScore').textContent = quizState.score;
+      document.getElementById('goBestCombo').textContent = quizState.bestCombo;
+      document.getElementById('goAcc').textContent = acc + '%';
+      document.getElementById('goSummary').textContent = `共作答 ${quizState.answered} 題，答對 ${quizState.correct} 題。`;
+
+      const mWrap = document.getElementById('goMistakes');
+      const mList = document.getElementById('goMistakeList');
+      if (quizState.mistakes.length) {
+        mWrap.classList.remove('hidden');
+        mList.innerHTML = quizState.mistakes.map(m => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <span class="font-bold text-slate-800">${m.cat.label} + ${m.an.label} → ${m.formula}</span>
+            <span class="font-bold text-rose-700">${m.status === 'sol' ? '可溶' : m.color + '↓'}</span>
+          </div>
+        `).join('');
+      } else {
+        mWrap.classList.add('hidden');
+      }
+    }
+
+    function startNewQuiz() {
+      quizState = {
+        ...quizState,
+        score: 0, combo: 0, bestCombo: 0, lives: 3, qIndex: 0, answered: 0, correct: 0, locked: false, mistakes: []
+      };
+      renderQuizQuestion();
+    }
+
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      if (quizState.lives <= 0) showGameOver();
+      else renderQuizQuestion();
+    });
+    document.getElementById('restartQuizBtn').addEventListener('click', startNewQuiz);
+
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureAudio();
+        quizState.diff = btn.dataset.diff;
+        document.querySelectorAll('.diff-btn').forEach(b => {
+          const on = b.dataset.diff === quizState.diff;
+          b.className = 'diff-btn rounded-full px-3 py-1 text-xs font-bold transition ' +
+            (on ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+        });
+        startNewQuiz();
+      });
+    });
+
+    // ---------- DETECTIVE / MIX & MATCH MODE ----------
+    const MISSIONS = [
+      { title: '請配製出「磚紅色沉澱」', hint: '提示：想想鉻酸根最經典的特例！', check: r => r.status === 'ppt' && r.color === '磚紅色' },
+      { title: '請配製出「藍色沉澱」', hint: '提示：含有 Cu²⁺ 的難溶鹽類', check: r => r.status === 'ppt' && r.color === '藍色' },
+      { title: '請配製出「紅褐色沉澱」', hint: '提示：Fe³⁺ 遇到鹼性溶液', check: r => r.status === 'ppt' && r.color === '紅褐色' },
+      { title: '請配製出「白色硫化物沉澱」', hint: '提示：硫化物大多黑色，哪個離子是特例？', check: r => r.an.id === 'S2-' && r.status === 'ppt' && r.color === '白色' },
+      { title: '請配製出「淡黃色鹵化物沉澱」', hint: '提示：AgBr 屬於哪一組？', check: r => r.an.id === 'Br-' && r.status === 'ppt' && r.color === '淡黃色' },
+      { title: '請配製出「白色硫酸鹽沉澱」', hint: '提示：Ba²⁺、Sr²⁺、Pb²⁺ 與硫酸根', check: r => r.an.id === 'SO4_2-' && r.status === 'ppt' },
+      { title: '請配製出「淡綠色沉澱」', hint: '提示：亞鐵離子 Fe²⁺ 與 OH⁻', check: r => r.status === 'ppt' && r.color === '淡綠色' },
+      { title: '請配製出「黃色碘化物沉澱」', hint: '提示：Ag⁺ 或 Pb²⁺ 遇 I⁻', check: r => r.an.id === 'I-' && r.status === 'ppt' && r.color === '黃色' },
+      { title: '請配製出「黑色硫化物沉澱」', hint: '提示：Cu²⁺、Pb²⁺ 或 Ag⁺ 遇 S²⁻', check: r => r.an.id === 'S2-' && r.status === 'ppt' && r.color === '黑色' },
+      { title: '請配製出「綠色氫氧化物沉澱」', hint: '提示：Cr³⁺ 遇 OH⁻', check: r => r.an.id === 'OH-' && r.status === 'ppt' && r.color === '綠色' }
+    ];
+
+    let detState = { idx: 0, score: 0, cat: null, an: null };
+
+    function renderDetectiveSelectors() {
+      const catWrap = document.getElementById('detCations');
+      const anWrap = document.getElementById('detAnions');
+      const detCats = ['Ag+', 'Pb2+', 'Ba2+', 'Ca2+', 'Cu2+', 'Fe2+', 'Fe3+', 'Zn2+', 'Cr3+', 'Na+'];
+      const detAns = ['Cl-', 'Br-', 'I-', 'SO4_2-', 'CrO4_2-', 'S2-', 'OH-', 'CO3_2-', 'NO3-'];
+
+      catWrap.innerHTML = '';
+      detCats.forEach(id => {
+        const c = CATIONS.find(x => x.id === id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = c.label;
+        const active = detState.cat === id;
+        btn.className = 'rounded-xl border-2 px-3 py-2 text-sm font-bold transition ' +
+          (active ? 'border-sky-500 bg-sky-500 text-white shadow-sm' : 'border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100');
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          detState.cat = id;
+          document.getElementById('detSelCat').textContent = c.label;
+          renderDetectiveSelectors();
+          updateDetMixBtn();
+        });
+        catWrap.appendChild(btn);
+      });
+
+      anWrap.innerHTML = '';
+      detAns.forEach(id => {
+        const a = ANIONS.find(x => x.id === id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = a.label;
+        const active = detState.an === id;
+        btn.className = 'rounded-xl border-2 px-3 py-2 text-sm font-bold transition ' +
+          (active ? 'border-violet-500 bg-violet-500 text-white shadow-sm' : 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100');
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          detState.an = id;
+          document.getElementById('detSelAn').textContent = a.label;
+          renderDetectiveSelectors();
+          updateDetMixBtn();
+        });
+        anWrap.appendChild(btn);
+      });
+    }
+
+    function updateDetMixBtn() {
+      document.getElementById('detMixBtn').disabled = !(detState.cat && detState.an);
+    }
+
+    function loadDetectiveMission() {
+      const m = MISSIONS[detState.idx % MISSIONS.length];
+      document.getElementById('detMissionTitle').textContent = m.title;
+      document.getElementById('detMissionHint').textContent = m.hint;
+      document.getElementById('detResult').classList.add('hidden');
+      resetBeaker('detLiquid', 'detPrecip');
+      renderDetectiveSelectors();
+      updateDetMixBtn();
+    }
+
+    document.getElementById('detMixBtn').addEventListener('click', () => {
+      if (!detState.cat || !detState.an) return;
+      ensureAudio();
+      sfxDrop();
+      const res = evaluatePair(detState.cat, detState.an);
+      animateBeaker('detLiquid', 'detPrecip', 'detDropZone', res);
+      const m = MISSIONS[detState.idx % MISSIONS.length];
+      const ok = m.check(res);
+      const box = document.getElementById('detResult');
+      box.classList.remove('hidden');
+
+      if (ok) {
+        sfxCorrect();
+        detState.score++;
+        document.getElementById('detScore').textContent = detState.score;
+        box.className = 'mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-center text-xs text-emerald-900 pop-in';
+        box.innerHTML = `<div class="font-extrabold">🎉 成功！得到 ${res.formula}(s)（${res.color}）</div><div class="mt-1">${res.mnemonic}</div>`;
+        setTimeout(() => {
+          detState.idx++;
+          detState.cat = null;
+          detState.an = null;
+          document.getElementById('detSelCat').textContent = '?';
+          document.getElementById('detSelAn').textContent = '?';
+          loadDetectiveMission();
+        }, 1450);
+      } else {
+        sfxWrong();
+        box.className = 'mt-3 w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-center text-xs text-amber-900 pop-in';
+        box.innerHTML = `<div class="font-extrabold">再試試看！</div><div class="mt-1">得到的是 <strong>${res.status === 'sol' ? '可溶澄清溶液' : res.formula + '（' + res.color + '）'}</strong></div>`;
+      }
+    });
+
+    document.getElementById('detSkipBtn').addEventListener('click', () => {
+      detState.idx++;
+      document.getElementById('detResult').classList.add('hidden');
+      loadDetectiveMission();
+    });
+
+    // ---------- INTERACTIVE TABLE MODE ----------
+    let tableMasked = false;
+    function renderTable() {
+      const tbl = document.getElementById('precipTable');
+      const headerRow = `
+        <tr class="bg-slate-800 text-white">
+          <th class="sticky left-0 z-10 bg-slate-800 px-2.5 py-2 font-extrabold border border-slate-700">陽＼陰</th>
+          ${ANIONS.map(a => `<th class="px-2 py-2 font-bold border border-slate-700 whitespace-nowrap">${a.label}</th>`).join('')}
+        </tr>`;
+
+      const bodyRows = CATIONS.map(c => {
+        const cells = ANIONS.map(a => {
+          const r = evaluatePair(c.id, a.id);
+          if (tableMasked) {
+            return `<td class="border border-slate-200 p-1.5"><button type="button" data-c="${c.id}" data-a="${a.id}" class="tbl-cell w-full rounded-lg bg-slate-200/80 py-1.5 text-[11px] font-bold text-slate-500 hover:bg-teal-100">?</button></td>`;
+          }
+          if (r.status === 'sol') {
+            return `<td class="border border-slate-200 p-1"><button type="button" data-c="${c.id}" data-a="${a.id}" class="tbl-cell w-full rounded-lg bg-emerald-50/70 py-1.5 font-bold text-emerald-700 hover:bg-emerald-100">○</button></td>`;
+          }
+          const sw = COLOR_MAP[r.color] || COLOR_MAP['白色'];
+          const bg = r.status === 'slight' ? 'bg-amber-50 hover:bg-amber-100' : 'bg-white hover:bg-slate-100';
+          return `<td class="border border-slate-200 p-1">
+            <button type="button" data-c="${c.id}" data-a="${a.id}" class="tbl-cell flex w-full flex-col items-center justify-center gap-0.5 rounded-lg ${bg} py-1 font-bold text-slate-800">
+              <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full border inline-block" style="background:${sw.hex};border-color:${sw.border}"></span>${r.status === 'slight' ? '△' : '↓'}</span>
+              <span class="text-[9px] text-slate-500">${r.color}</span>
+            </button>
+          </td>`;
+        }).join('');
+        return `<tr>
+          <th class="sticky left-0 z-10 bg-slate-100 px-2 py-1.5 font-extrabold text-slate-800 border border-slate-200 whitespace-nowrap">${c.label}</th>
+          ${cells}
+        </tr>`;
+      }).join('');
+
+      tbl.innerHTML = headerRow + bodyRows;
+      tbl.querySelectorAll('.tbl-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          const r = evaluatePair(btn.dataset.c, btn.dataset.a);
+          const sw = COLOR_MAP[r.color];
+          if (tableMasked) {
+            btn.className = 'tbl-cell w-full rounded-lg py-1.5 text-[10px] font-bold ' +
+              (r.status === 'sol' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-slate-900');
+            btn.textContent = r.status === 'sol' ? '○' : r.color;
+          }
+          document.getElementById('cellInspector').innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-slate-900">
+                ${r.cat.label} ＋ ${r.an.label} → ${r.status === 'sol' ? '可溶（無沉澱）' : `<span class="text-teal-800">${r.formula}(s)↓</span>`}
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold border border-slate-200">
+                ${sw ? `<span class="h-3 w-3 rounded-full border" style="background:${sw.hex};border-color:${sw.border}"></span>` : ''}
+                ${r.color}
+              </span>
+            </div>
+            <p class="mt-1.5 text-slate-700">${r.rule}</p>
+            <p class="mt-1 text-xs font-bold text-teal-700">${r.mnemonic}</p>
+          `;
+        });
+      });
+    }
+
+    document.getElementById('toggleMaskBtn').addEventListener('click', (e) => {
+      tableMasked = !tableMasked;
+      e.currentTarget.textContent = tableMasked ? '👁️ 顯示全部答案' : '🙈 切換記憶遮罩';
+      renderTable();
+    });
+
+    // ---------- Initialize ----------
+    window.addEventListener('load', () => {
+      startNewQuiz();
+      loadDetectiveMission();
+    });
+  </script>
+</body>
+</html>
